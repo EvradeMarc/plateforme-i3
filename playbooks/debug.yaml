@@ -1,0 +1,4 @@
+- hosts: localhost
+  tasks:
+    - name: Liste les fichiers
+      command: ls -R {{ playbook_dir }}

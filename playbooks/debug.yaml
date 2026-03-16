@@ -1,4 +1,22 @@
-- hosts: localhost
+---
+- name: Diagnostic de l'arborescence AWX
+  hosts: localhost
+  connection: local  # <--- TRÈS IMPORTANT : évite le SSH sur localhost
   tasks:
-    - name: Liste les fichiers
-      command: ls -R {{ playbook_dir }}
+    - name: Afficher le contenu du projet
+      shell: "ls -R"
+      args:
+        chdir: "/var/lib/awx/projects/" # On essaie de voir le dossier parent
+      register: directory_structure
+      ignore_errors: yes
+
+    - name: Afficher le dossier courant précisément
+      shell: "pwd && ls -F"
+      register: current_dir
+
+    - name: Résultat du diagnostic
+      debug:
+        msg: 
+          - "Dossier actuel : {{ current_dir.stdout }}"
+          - "Structure complète :"
+          - "{{ directory_structure.stdout_lines }}"
